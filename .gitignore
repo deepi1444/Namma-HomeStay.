@@ -1,0 +1,29 @@
+# Kotlin Android Gradle
+.gradle/
+build/
+local.properties
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/gradle.xml
+.idea/assetWizardSettings.xml
+.idea/caches/
+.idea/libraries/
+.DS_Store
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aar
+*.bundle
+
+# Web / Node
+node_modules/
+dist/
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vscode/

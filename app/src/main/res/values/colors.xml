@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warm Welcoming Natural Palette -->
+    <color name="primary">#2E7D32</color>      <!-- Lush Forest Green -->
+    <color name="primary_dark">#1B5E20</color> <!-- Dark Green -->
+    <color name="primary_light">#E8F5E9</color><!-- Very Light Green for Background Highlight -->
+    <color name="secondary">#D84315</color>    <!-- Terracotta Clay/Orange Accents -->
+    <color name="secondary_light">#FBE9E7</color>
+    
+    <color name="background">#FDFBF7</color>   <!-- Warm Cream/Sand Background -->
+    <color name="surface">#FFFFFF</color>      <!-- Card Surface White -->
+    <color name="accent">#F57C00</color>       <!-- Honey Yellow -->
+    
+    <color name="text_primary">#2E2724</color> <!-- Soft Charcoal Black with warm hint -->
+    <color name="text_secondary">#706662</color><!-- Gray-brown for subtitles -->
+    
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="red">#D32F2F</color>          <!-- Booked indicator -->
+    <color name="green">#388E3C</color>        <!-- Available indicator -->
+    <color name="divider">#EFEBE9</color>
+</resources>

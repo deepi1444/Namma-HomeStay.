@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Namma HomeStay - High-Fidelity Browser Prototype</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2E7D32;
+            --primary-light: #E8F5E9;
+            --secondary: #D84315;
+            --secondary-light: #FBE9E7;
+            --background: #FDFBF7;
+            --surface: #FFFFFF;
+            --text-primary: #1A2E1A;
+            --text-secondary: #556B55;
+            --border: #E0EAE0;
+            --accent: #F57C00;
+            --green: #388E3C;
+            --red: #D32F2F;
+            --phone-width: 375px;
+            --phone-height: 812px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: #F0F4F0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        /* Phone Mockup Frame */
+        .phone-frame {
+            width: var(--phone-width);
+            height: var(--phone-height);
+            background: #111;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            border: 12px solid #222;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screen Wrapper */
+        .phone-screen {
+            flex: 1;
+            background-color: var(--background);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Notch & Status Bar Simulation */
+        .status-bar {
+            height: 34dp;
+            background-color: var(--primary);
+            color: white;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 24px 2px 24px;
+            z-index: 100;
+            font-weight: 500;
+        }
+
+        .status-bar-right {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(46, 125, 50, 0.95);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            text-align: center;
+            width: 80%;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Scrollable container */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .content-area::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Custom Card Styles */
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            background: var(--background);
+            color: var(--text-primary);
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* Standard Buttons */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 28px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:active {
+            background-color: #1B5E20;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:active {
+            background-color: #B71C1C;
+        }
+
+        .btn-green {
+            background-color: var(--green);
+            color: white;
+        }
+
+        .btn-text {
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            padding: 6px;
+        }
+
+        /* Switch UI */
+        .switch-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .switch-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Checkbox UI */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .checkbox-container input {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Screens Layout definitions */
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Welcome & Auth Screen */
+        .auth-logo {
+            text-align: center;
+            padding: 40px 20px 20px 20px;
+        }
+
+        .auth-logo span {
+            font-size: 50px;
+        }
+
+        .auth-logo h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-top: 10px;
+        }
+
+        .auth-logo p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .role-card {
+            flex: 1;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--surface);
+        }
+
+        .role-card.active {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .role-card span {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .role-card p {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Host Header Bar */
+        .app-header {
+            height: 56px;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 10;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .app-header h2 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .app-header .power-btn {
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            height: 60px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            z-index: 10;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            gap: 3px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item span {
+            font-size: 18px;
+        }
+
+        .nav-item p {
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        /* Page Layout Blocks */
+        .page {
+            display: none;
+            padding: 16px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Photo pick slots */
+        .photo-picker-slot {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: var(--background);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .photo-thumbnail {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: #E2E8F0;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #94A3B8;
+        }
+
+        .photo-info {
+            flex: 1;
+        }
+
+        .photo-info h4 {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .photo-info p {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .btn-select-file {
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: var(--secondary-light);
+            color: var(--secondary);
+            font-size: 11px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Menu Dish items list */
+        .dish-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--surface);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+
+        .dish-type-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .dish-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .dish-details h4 {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .dish-details p {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .trash-btn {
+            color: var(--red);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px;
+            margin-left: 8px;
+        }
+
+        /* Room status box */
+        .status-box {
+            height: 80px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .status-box.open {
+            background-color: var(--primary-light);
+            color: var(--green);
+        }
+
+        .status-box.booked {
+            background-color: var(--secondary-light);
+            color: var(--red);
+        }
+
+        /* Traveler homestay listings */
+        .search-container {
+            position: sticky;
+            top: 0;
+            background: var(--background);
+            padding: 16px 16px 10px 16px;
+            z-index: 5;
+        }
+
+        .search-box {
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 12px;
+            color: var(--text-primary);
+            background: transparent;
+        }
+
+        .listings-scroll {
+            padding: 0 16px 16px 16px;
+        }
+
+        .homestay-card {
+            background: var(--surface);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(46, 125, 50, 0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card-banner {
+            height: 140px;
+            background: #ECEFF1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge-avail {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .badge-avail.available { background: var(--green); }
+        .badge-avail.booked { background: var(--red); }
+
+        .badge-price {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: var(--secondary);
+            color: white;
+        }
+
+        .card-details {
+            padding: 12px;
+        }
+
+        .card-details h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .card-details .loc-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .card-details .amenities-row {
+            font-size: 9px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Traveler detail activity */
+        .detail-banner {
+            height: 180px;
+            position: relative;
+            background: #ECEFF1;
+        }
+
+        .detail-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-back {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .detail-body {
+            padding: 16px;
+        }
+
+        .detail-body h2 {
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .detail-loc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 4px 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .detail-card-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .checklist-item {
+            font-size: 12px;
+            color: var(--primary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .detail-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            border-left: 3px solid var(--primary);
+            padding-left: 6px;
+        }
+
+        .bullet-item {
+            font-size: 12px;
+            margin-bottom: 6px;
+            padding-left: 6px;
+        }
+
+        .spot-item {
+            margin-bottom: 10px;
+            background: var(--surface);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .spot-item h5 {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .spot-item p {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .detail-action-panel {
+            padding: 12px 16px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .detail-action-panel .btn-call {
+            flex: 1;
+        }
+
+        .detail-action-panel .btn-book {
+            flex: 2;
+        }
+
+        /* Inquiry Modal/Dialog */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 200;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            width: 100%;
+            padding: 20px;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .modal-header .close-btn {
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        /* Inquiry Box Cards */
+        .inquiry-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .inquiry-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .inquiry-top h4 {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .inquiry-top span {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 4px;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .inquiry-date {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .inquiry-message {
+            font-size: 12px;
+            background: var(--background);
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px dashed var(--border);
+            margin-bottom: 10px;
+        }
+
+        .inquiry-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .inquiry-status-tag {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .btn-call-inq {
+            padding: 5px 12px;
+            border-radius: 14px;
+            background: var(--green);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Phone Mockup Frame -->
+    <div class="phone-frame">
+        <div class="phone-screen">
+            
+            <!-- Status Bar Simulation -->
+            <div class="status-bar">
+                <div class="status-bar-left">22:45</div>
+                <div class="status-bar-right">
+                    <span>📶</span>
+                    <span>🔋 100%</span>
+                </div>
+            </div>
+
+            <!-- Toast alert -->
+            <div id="toast" class="toast">Toast Message</div>
+
+            <!-- ==================== SCREEN 1: LOGIN / SIGNUP ==================== -->
+            <div id="screen-auth" class="screen active">
+                <div class="content-area" style="padding: 24px;">
+                    
+                    <div class="auth-logo">
+                        <span>🏡</span>
+                        <h1>Namma HomeStay</h1>
+                        <p>Rural Hospitality, Simplified</p>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 16px; margin-bottom: 12px; font-weight: 700;" id="auth-title">Welcome Back</h3>
+                        
+                        <!-- Role Selector Cards -->
+                        <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; display: block;">I WANT TO LOG IN AS:</label>
+                        <div class="role-selector">
+                            <div id="role-host" class="role-card active" onclick="setAuthRole('HOST')">
+                                <span>👨‍🌾</span>
+                                <p>Homestay Host</p>
+                            </div>
+                            <div id="role-traveler" class="role-card" onclick="setAuthRole('TRAVELER')">
+                                <span>🎒</span>
+                                <p>Traveler</p>
+                            </div>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="auth-email" value="host@namma.com" placeholder="email@namma.com">
+                        </div>
+
+                        <!-- Password Input -->
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="auth-password" value="password123" placeholder="••••••••">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button class="btn btn-primary" id="btn-auth-submit" onclick="submitAuth()">Login</button>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <button class="btn btn-text" id="btn-toggle-auth" onclick="toggleAuthMode()">New to Namma HomeStay? Sign Up Now</button>
+                    </div>
+
+                    <div style="font-size: 10px; text-align: center; color: var(--text-secondary); margin-top: 24px; line-height: 1.4;">
+                        <strong>Demo Accounts:</strong><br>
+                        Host: host@namma.com | Traveler: traveler@namma.com<br>
+                        Password: password123
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SCREEN 2: HOST DASHBOARD ==================== -->
+            <div id="screen-host" class="screen">
+                <!-- App Header -->
+                <div class="app-header">
+                    <h2 id="host-header-title">My Homestay Profile</h2>
+                    <span class="power-btn" onclick="logout()">📴</span>
+                </div>
+
+                <!-- Scrollable host content area -->
+                <div class="content-area">
+                    
+                    <!-- TAB 1: PROFILE PAGE -->
+                    <div id="host-page-profile" class="page active">
+                        
+                        <!-- General Info -->
+                        <div class="card">
+                            <h3 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">General Details</h3>
+                            
+                            <div class="input-group">
+                                <label>Homestay Name</label>
+                                <input type="text" id="host-name" value="Giri Mane Organic Homestay">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Description</label>
+                                <textarea id="host-desc" style="height: 80px; resize: none;">Welcome to Giri Mane! Nestled inside a lush, green coffee estate in Chikmagalur. We offer homemade traditional Malnad meals, fresh coffee, and serene nature walks.</textarea>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Location</label>
+                                <input type="text" id="host-loc" value="Mullayanagiri foothills, Chikmagalur">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Contact Phone</label>
+                                <input type="text" id="host-phone" value="+91 90000 00000">
+                            </div>
+                        </div>
+
+                        <!-- Quality Checklist -->
+                        <div class="card">
+                            <h3 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 2px;">Cleanliness Checklist</h3>
+                            <p style="font-size: 10px; color: var(--text-secondary); margin-bottom: 12px;">Build traveler confidence (tick all that apply)</p>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-linen" checked>
+                                Fresh Linen & Clean Bedding
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-toilet" checked>
+                                Private Attached Tiled Toilet
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-hotwater" checked>
+                                Hot Water for Bathing
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-water" checked>
+                                Safe Filtered Drinking Water
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-sanitized" checked>
+                                Daily Room Sanitization
+                            </label>
+                        </div>
+
+                        <!-- Photo Upload simulation -->
+                        <div class="card">
+                            <h3 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">Property Photos</h3>
+                            
+                            <!-- Bedroom Photo -->
+                            <div class="photo-picker-slot">
+                                <img class="photo-thumbnail" id="thumb-room" src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=120" alt="Room">
+                                <div class="photo-info">
+                                    <h4>Bedroom Photo</h4>
+                                    <p id="txt-room-status">Verified Cozy Bed</p>
+                                </div>
+                                <button class="btn-select-file" onclick="changeMockPhoto('ROOM')">Pick</button>
+                            </div>
+
+                            <!-- Toilet Photo -->
+                            <div class="photo-picker-slot">
+                                <img class="photo-thumbnail" id="thumb-toilet" src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=120" alt="Toilet">
+                                <div class="photo-info">
+                                    <h4>Clean Toilet Photo</h4>
+                                    <p id="txt-toilet-status">Verified Attached Toilet</p>
+                                </div>
+                                <button class="btn-select-file" onclick="changeMockPhoto('TOILET')">Pick</button>
+                            </div>
+
+                            <!-- Surroundings Photo -->
+                            <div class="photo-picker-slot">
+                                <img class="photo-thumbnail" id="thumb-farm" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=120" alt="Farm">
+                                <div class="photo-info">
+                                    <h4>Farm Surroundings</h4>
+                                    <p id="txt-farm-status">Estate Greenery</p>
+                                </div>
+                                <button class="btn-select-file" onclick="changeMockPhoto('FARM')">Pick</button>
+                            </div>
+                        </div>
+
+                        <!-- Save button -->
+                        <button class="btn btn-primary" onclick="saveHostProfile()" style="margin-bottom: 24px;">Save Homestay Profile</button>
+                    </div>
+
+                    <!-- TAB 2: MENU PAGE -->
+                    <div id="host-page-menu" class="page">
+                        
+                        <!-- Add dish card -->
+                        <div class="card">
+                            <h3 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">Add Menu Item</h3>
+                            
+                            <div class="input-group">
+                                <label>Dish Name</label>
+                                <input type="text" id="new-dish-name" placeholder="e.g. Traditional Akki Rotti">
+                            </div>
+
+                            <label class="checkbox-container" style="margin-bottom: 12px;">
+                                <input type="checkbox" id="new-dish-veg" checked>
+                                Pure Vegetarian Dish
+                            </label>
+
+                            <button class="btn btn-secondary" onclick="addDish()">Add to Today's Menu</button>
+                        </div>
+
+                        <h3 style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">Today's Menu Items</h3>
+                        
+                        <!-- Active Menu Items Container -->
+                        <div id="host-menu-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: ROOMS & RATES PAGE -->
+                    <div id="host-page-rooms" class="page">
+                        
+                        <!-- Status Toggle -->
+                        <div class="card">
+                            <h3 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">Room Bookings Toggle</h3>
+                            
+                            <div id="host-status-box" class="status-box open">
+                                <span style="font-size: 16px;" id="host-status-text">ROOMS AVAILABLE TODAY</span>
+                                <p style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">Travelers can search and contact you</p>
+                            </div>
+
+                            <div class="switch-container">
+                                <span class="switch-label">Accept Bookings Today?</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="host-avail-switch" checked onchange="toggleHostAvailability()">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Daily Pricing -->
+                        <div class="card">
+                            <h3 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">Nightly Rate</h3>
+                            
+                            <div class="input-group">
+                                <label>Daily Price per Night (₹)</label>
+                                <input type="number" id="host-rate" value="1800">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="updateHostRooms()">Update Availability & Pricing</button>
+                    </div>
+
+                    <!-- TAB 4: LOCAL GUIDE -->
+                    <div id="host-page-guide" class="page">
+                        
+                        <!-- Add Attraction -->
+                        <div class="card">
+                            <h3 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">Add Local Attraction</h3>
+                            
+                            <div class="input-group">
+                                <label>Attraction Name</label>
+                                <input type="text" id="new-spot-title" placeholder="e.g. Hebbe Waterfalls">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Short Details</label>
+                                <input type="text" id="new-spot-desc" placeholder="e.g. 12km inside lush green forest">
+                            </div>
+
+                            <button class="btn btn-secondary" onclick="addTouristSpot()">Add Attraction</button>
+                        </div>
+
+                        <h3 style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">Your Attractions Guide</h3>
+                        
+                        <!-- Spot list container -->
+                        <div id="host-guide-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: INQUIRY BOX -->
+                    <div id="host-page-inquiries" class="page">
+                        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">Traveler Inquiries</h3>
+                        
+                        <!-- Inquiries listing -->
+                        <div id="host-inquiries-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Navigation Bar -->
+                <div class="bottom-nav">
+                    <div class="nav-item active" id="nav-btn-profile" onclick="setHostTab('profile')">
+                        <span>🏡</span>
+                        <p>My Homestay</p>
+                    </div>
+                    <div class="nav-item" id="nav-btn-menu" onclick="setHostTab('menu')">
+                        <span>🍛</span>
+                        <p>Menu</p>
+                    </div>
+                    <div class="nav-item" id="nav-btn-rooms" onclick="setHostTab('rooms')">
+                        <span>🛏️</span>
+                        <p>Rooms</p>
+                    </div>
+                    <div class="nav-item" id="nav-btn-guide" onclick="setHostTab('guide')">
+                        <span>🧭</span>
+                        <p>Local Guide</p>
+                    </div>
+                    <div class="nav-item" id="nav-btn-inquiries" onclick="setHostTab('inquiries')">
+                        <span>📨</span>
+                        <p>Inquiries</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SCREEN 3: TRAVELER EXPLORE FEED ==================== -->
+            <div id="screen-traveler" class="screen">
+                
+                <!-- App Header -->
+                <div class="app-header">
+                    <h2>Explore Namma Homestays</h2>
+                    <span class="power-btn" onclick="logout()">📴</span>
+                </div>
+
+                <!-- Search box -->
+                <div class="search-container">
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" id="traveler-search" placeholder="Search by name or location..." onkeyup="filterTravelerFeed()">
+                    </div>
+                </div>
+
+                <!-- List scroll -->
+                <div class="content-area listings-scroll" id="traveler-listings">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- ==================== SCREEN 4: HOMESTAY DETAIL VIEW ==================== -->
+            <div id="screen-detail" class="screen">
+                
+                <!-- Scrollable Content -->
+                <div class="content-area">
+                    
+                    <!-- Detail Image Banner -->
+                    <div class="detail-banner">
+                        <img id="detail-main-img" src="" alt="Banner">
+                        <div class="detail-back" onclick="goBackToFeed()">←</div>
+                    </div>
+
+                    <!-- Details Body -->
+                    <div class="detail-body">
+                        
+                        <!-- Name & Location -->
+                        <h2 id="detail-name">Giri Mane Homestay</h2>
+                        <div class="detail-loc">
+                            <span>🧭</span>
+                            <span id="detail-location">Chikmagalur, Karnataka</span>
+                        </div>
+
+                        <!-- Status & Price Card -->
+                        <div class="detail-card-status">
+                            <div>
+                                <p style="font-size: 10px; color: var(--text-secondary);">Room Availability</p>
+                                <p id="detail-status" style="font-size: 13px; font-weight: 700; color: var(--green); margin-top: 2px;">ROOMS AVAILABLE</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span id="detail-price" style="font-size: 20px; font-weight: 700; color: var(--secondary);">₹1,800</span>
+                                <span style="font-size: 11px; color: var(--text-secondary);">/night</span>
+                            </div>
+                        </div>
+
+                        <!-- Description Card -->
+                        <div class="card">
+                            <h3 class="detail-section-title">About this Homestay</h3>
+                            <p id="detail-desc" style="font-size: 12px; line-height: 1.5; color: var(--text-primary);">Description goes here...</p>
+                        </div>
+
+                        <!-- Cleanliness checklist items -->
+                        <div class="card">
+                            <h3 class="detail-section-title">Verified Cleanliness &amp; Facilities</h3>
+                            <div id="detail-checklist-container">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Toilet Washroom preview (Trust builder) -->
+                        <div class="card" id="detail-toilet-card">
+                            <h3 class="detail-section-title">Verified Clean Washroom</h3>
+                            <p style="font-size: 10px; color: var(--text-secondary); margin-bottom: 8px;">Real photo uploaded by host to guarantee cleanliness</p>
+                            <img id="detail-toilet-img" src="" style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px;" alt="Toilet Cleanliness">
+                        </div>
+
+                        <!-- Today's traditional menu card -->
+                        <div class="card">
+                            <h3 class="detail-section-title">Today's Home Cooked Menu</h3>
+                            <div id="detail-menu-container">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Guide Viewpoints Card -->
+                        <div class="card">
+                            <h3 class="detail-section-title">Nearby Tourist Spots</h3>
+                            <div id="detail-guide-container">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Action Panel at bottom -->
+                <div class="detail-action-panel">
+                    <button class="btn btn-green btn-call" onclick="callHost()">Call Host</button>
+                    <button class="btn btn-primary btn-book" onclick="openInquiryModal()">Send Inquiry</button>
+                </div>
+            </div>
+
+            <!-- ==================== BOOKING INQUIRY MODAL DIALOG ==================== -->
+            <div class="modal-overlay" id="inquiry-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Send Booking Inquiry</h3>
+                        <span class="close-btn" onclick="closeInquiryModal()">&times;</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Your Name</label>
+                        <input type="text" id="inq-name" placeholder="Enter your name">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Contact Phone Number</label>
+                        <input type="text" id="inq-phone" placeholder="Enter your mobile number">
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <div class="input-group" style="flex: 1;">
+                            <label>Check-In Date</label>
+                            <input type="date" id="inq-date" value="2026-05-25">
+                        </div>
+                        <div class="input-group" style="flex: 1;">
+                            <label>Guests Count</label>
+                            <input type="number" id="inq-guests" value="2" min="1">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Special Requests / Food Choices</label>
+                        <textarea id="inq-message" style="height: 60px; resize: none;" placeholder="e.g. Vegetarian food, late check-in..."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="submitInquiry()">Submit Inquiry</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Interactive JS Mock Database & Routing State -->
+    <script>
+        // In-Memory Shared Database State
+        const db = {
+            profile: {
+                id: "hs_giri_mane",
+                hostId: "host@namma.com",
+                name: "Giri Mane Organic Homestay",
+                description: "Welcome to Giri Mane! Nestled inside a lush, green coffee estate in the foothills of Chikmagalur. We offer homemade traditional Malnad meals (Veg/Non-Veg), fresh organic estate filter coffee, and scenic estate walks.",
+                location: "Mullayanagiri foothills, Chikmagalur",
+                contactNumber: "+91 94480 12345",
+                roomPhotoUrl: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=400",
+                toiletPhotoUrl: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=400",
+                farmPhotoUrl: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=400",
+                cleanlinessChecklist: {
+                    "Fresh Linen & Clean Bedding": true,
+                    "Private Attached Tiled Toilet": true,
+                    "Hot Water for Bathing": true,
+                    "Safe Filtered Drinking Water": true,
+                    "Daily Room Sanitization": true
+                },
+                pricePerNight: 1800,
+                isAvailable: true
+            },
+            menu: [
+                { id: "dish_1", name: "Traditional Akki Rotti with Coconut Chutney", isVeg: true, isAvailable: true },
+                { id: "dish_2", name: "Bamboo Shoot Curry (Kani)", isVeg: true, isAvailable: true },
+                { id: "dish_3", name: "Malnad Organic Estate Chicken Curry", isVeg: false, isAvailable: true }
+            ],
+            spots: [
+                { id: "spot_1", title: "Hebbe Waterfalls", description: "Breathtaking waterfall. 12km inside dense reserve forest." },
+                { id: "spot_2", title: "Mullayanagiri Viewpoint", description: "Highest peak in Karnataka. Outstanding mountain trails. 8km away." }
+            ],
+            inquiries: [
+                {
+                    id: "inq_1",
+                    travelerName: "Rohan Sharma",
+                    travelerPhone: "+91 98765 43210",
+                    checkInDate: "2026-05-24",
+                    guestCount: 3,
+                    message: "Hi! We are looking to book 2 rooms. Is chicken curry and traditional filter coffee available for dinner?",
+                    status: "PENDING"
+                }
+            ],
+            activeSession: null
+        };
+
+        // UI Variables
+        let authRole = "HOST"; // HOST | TRAVELER
+        let currentAuthMode = "LOGIN"; // LOGIN | SIGNUP
+
+        // Toast Helper
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.classList.add("show");
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3000);
+        }
+
+        // ==================== AUTH ROUTING ====================
+        function setAuthRole(role) {
+            authRole = role;
+            document.getElementById("role-host").classList.toggle("active", role === "HOST");
+            document.getElementById("role-traveler").classList.toggle("active", role === "TRAVELER");
+
+            const emailInput = document.getElementById("auth-email");
+            if (role === "HOST") {
+                emailInput.value = "host@namma.com";
+            } else {
+                emailInput.value = "traveler@namma.com";
+            }
+        }
+
+        function toggleAuthMode() {
+            const title = document.getElementById("auth-title");
+            const btnSubmit = document.getElementById("btn-auth-submit");
+            const btnToggle = document.getElementById("btn-toggle-auth");
+
+            if (currentAuthMode === "LOGIN") {
+                currentAuthMode = "SIGNUP";
+                title.innerText = "Create Account";
+                btnSubmit.innerText = "Sign Up";
+                btnToggle.innerText = "Already have an account? Sign In";
+            } else {
+                currentAuthMode = "LOGIN";
+                title.innerText = "Welcome Back";
+                btnSubmit.innerText = "Login";
+                btnToggle.innerText = "New to Namma HomeStay? Sign Up Now";
+            }
+        }
+
+        function submitAuth() {
+            const email = document.getElementById("auth-email").value.trim();
+            const password = document.getElementById("auth-password").value.trim();
+
+            if (!email || !password) {
+                showToast("Please fill all authentication fields!");
+                return;
+            }
+
+            db.activeSession = {
+                email: email,
+                role: authRole
+            };
+
+            document.getElementById("screen-auth").classList.remove("active");
+
+            if (authRole === "HOST") {
+                document.getElementById("screen-host").classList.add("active");
+                setHostTab("profile");
+                initHostProfileFields();
+                renderHostMenu();
+                renderHostGuide();
+                renderHostInquiries();
+                showToast("Logged in as Host!");
+            } else {
+                document.getElementById("screen-traveler").classList.add("active");
+                renderTravelerFeed();
+                showToast("Logged in as Traveler!");
+            }
+        }
+
+        function logout() {
+            db.activeSession = null;
+            document.getElementById("screen-host").classList.remove("active");
+            document.getElementById("screen-traveler").classList.remove("active");
+            document.getElementById("screen-detail").classList.remove("active");
+            document.getElementById("screen-auth").classList.add("active");
+            showToast("Logged out successfully");
+        }
+
+        // ==================== HOST DASHBOARD LOGIC ====================
+        function setHostTab(tabName) {
+            // Remove active from all tabs
+            const tabs = ["profile", "menu", "rooms", "guide", "inquiries"];
+            tabs.forEach(t => {
+                document.getElementById(`host-page-${t}`).classList.remove("active");
+                document.getElementById(`nav-btn-${t}`).classList.remove("active");
+            });
+
+            // Set active tab
+            document.getElementById(`host-page-${tabName}`).classList.add("active");
+            document.getElementById(`nav-btn-${tabName}`).classList.add("active");
+
+            // Header titles
+            const titleMap = {
+                profile: "My Homestay Profile",
+                menu: "Today's Traditional Menu",
+                rooms: "Rooms & Availability",
+                guide: "Local Attractions Guide",
+                inquiries: "Inquiry Box"
+            };
+            document.getElementById("host-header-title").innerText = titleMap[tabName];
+        }
+
+        function initHostProfileFields() {
+            document.getElementById("host-name").value = db.profile.name;
+            document.getElementById("host-desc").value = db.profile.description;
+            document.getElementById("host-loc").value = db.profile.location;
+            document.getElementById("host-phone").value = db.profile.contactNumber;
+
+            document.getElementById("chk-linen").checked = db.profile.cleanlinessChecklist["Fresh Linen & Clean Bedding"];
+            document.getElementById("chk-toilet").checked = db.profile.cleanlinessChecklist["Private Attached Tiled Toilet"];
+            document.getElementById("chk-hotwater").checked = db.profile.cleanlinessChecklist["Hot Water for Bathing"];
+            document.getElementById("chk-water").checked = db.profile.cleanlinessChecklist["Safe Filtered Drinking Water"];
+            document.getElementById("chk-sanitized").checked = db.profile.cleanlinessChecklist["Daily Room Sanitization"];
+
+            document.getElementById("thumb-room").src = db.profile.roomPhotoUrl || "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=120";
+            document.getElementById("thumb-toilet").src = db.profile.toiletPhotoUrl || "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=120";
+            document.getElementById("thumb-farm").src = db.profile.farmPhotoUrl || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=120";
+
+            document.getElementById("host-rate").value = db.profile.pricePerNight;
+            document.getElementById("host-avail-switch").checked = db.profile.isAvailable;
+            updateAvailabilityUIState(db.profile.isAvailable);
+        }
+
+        // Mock change photo function
+        function changeMockPhoto(slot) {
+            const mockPhotos = {
+                ROOM: [
+                    "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=400",
+                    "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=400"
+                ],
+                TOILET: [
+                    "https://images.unsplash.com/photo-1620626011761-996317b8d101?q=80&w=400",
+                    "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?q=80&w=400"
+                ],
+                FARM: [
+                    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=400",
+                    "https://images.unsplash.com/photo-1444492442247-505f42273e80?q=80&w=400"
+                ]
+            };
+
+            const randomIdx = Math.floor(Math.random() * mockPhotos[slot].length);
+            const newPhoto = mockPhotos[slot][randomIdx];
+
+            if (slot === 'ROOM') {
+                db.profile.roomPhotoUrl = newPhoto;
+                document.getElementById("thumb-room").src = newPhoto;
+                document.getElementById("txt-room-status").innerText = "Custom room updated";
+            } else if (slot === 'TOILET') {
+                db.profile.toiletPhotoUrl = newPhoto;
+                document.getElementById("thumb-toilet").src = newPhoto;
+                document.getElementById("txt-toilet-status").innerText = "Custom washroom updated";
+            } else {
+                db.profile.farmPhotoUrl = newPhoto;
+                document.getElementById("thumb-farm").src = newPhoto;
+                document.getElementById("txt-farm-status").innerText = "Custom surroundings updated";
+            }
+            showToast("Photo changed successfully!");
+        }
+
+        function saveHostProfile() {
+            db.profile.name = document.getElementById("host-name").value.trim();
+            db.profile.description = document.getElementById("host-desc").value.trim();
+            db.profile.location = document.getElementById("host-loc").value.trim();
+            db.profile.contactNumber = document.getElementById("host-phone").value.trim();
+
+            db.profile.cleanlinessChecklist["Fresh Linen & Clean Bedding"] = document.getElementById("chk-linen").checked;
+            db.profile.cleanlinessChecklist["Private Attached Tiled Toilet"] = document.getElementById("chk-toilet").checked;
+            db.profile.cleanlinessChecklist["Hot Water for Bathing"] = document.getElementById("chk-hotwater").checked;
+            db.profile.cleanlinessChecklist["Safe Filtered Drinking Water"] = document.getElementById("chk-water").checked;
+            db.profile.cleanlinessChecklist["Daily Room Sanitization"] = document.getElementById("chk-sanitized").checked;
+
+            showToast("Homestay profile saved successfully!");
+        }
+
+        // Host Menu CRUD
+        function renderHostMenu() {
+            const list = document.getElementById("host-menu-list");
+            list.innerHTML = "";
+
+            db.menu.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "dish-item";
+                
+                const dotColor = item.isVeg ? "#388E3C" : "#D84315";
+                const isCheckedStr = item.isAvailable ? "checked" : "";
+
+                div.innerHTML = `
+                    <div class="dish-info">
+                        <div class="dish-type-dot" style="background: ${dotColor}"></div>
+                        <div class="dish-details">
+                            <h4>${item.name}</h4>
+                            <p>${item.isVeg ? 'Pure Vegetarian' : 'Non-Vegetarian'}</p>
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" ${isCheckedStr} onchange="toggleDishAvailability('${item.id}', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                    <span class="trash-btn" onclick="deleteDish('${item.id}')">🗑️</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function toggleDishAvailability(id, isAvailable) {
+            const item = db.menu.find(d => d.id === id);
+            if (item) {
+                item.isAvailable = isAvailable;
+                showToast(`${item.name} availability updated!`);
+            }
+        }
+
+        function addDish() {
+            const nameInput = document.getElementById("new-dish-name");
+            const name = nameInput.value.trim();
+            const isVeg = document.getElementById("new-dish-veg").checked;
+
+            if (!name) {
+                showToast("Please enter dish name");
+                return;
+            }
+
+            const id = "dish_" + Date.now();
+            db.menu.push({ id, name, isVeg, isAvailable: true });
+            
+            nameInput.value = "";
+            renderHostMenu();
+            showToast(`${name} added to today's menu!`);
+        }
+
+        function deleteDish(id) {
+            const idx = db.menu.findIndex(d => d.id === id);
+            if (idx > -1) {
+                const deletedName = db.menu[idx].name;
+                db.menu.splice(idx, 1);
+                renderHostMenu();
+                showToast(`${deletedName} deleted`);
+            }
+        }
+
+        // Host Rooms and Pricing
+        function toggleHostAvailability() {
+            const isChecked = document.getElementById("host-avail-switch").checked;
+            db.profile.isAvailable = isChecked;
+            updateAvailabilityUIState(isChecked);
+        }
+
+        function updateAvailabilityUIState(isAvailable) {
+            const statusBox = document.getElementById("host-status-box");
+            const statusText = document.getElementById("host-status-text");
+
+            if (isAvailable) {
+                statusBox.className = "status-box open";
+                statusText.innerText = "ROOMS AVAILABLE TODAY";
+            } else {
+                statusBox.className = "status-box booked";
+                statusText.innerText = "FULLY BOOKED TODAY";
+            }
+        }
+
+        function updateHostRooms() {
+            const rateInput = document.getElementById("host-rate");
+            const rate = parseFloat(rateInput.value) || 1000;
+            db.profile.pricePerNight = rate;
+            db.profile.isAvailable = document.getElementById("host-avail-switch").checked;
+
+            showToast("Pricing & availability updated!");
+        }
+
+        // Guide Spots CRUD
+        function renderHostGuide() {
+            const list = document.getElementById("host-guide-list");
+            list.innerHTML = "";
+
+            db.spots.forEach(spot => {
+                const div = document.createElement("div");
+                div.className = "dish-item";
+                div.innerHTML = `
+                    <div style="flex: 1;">
+                        <h4 style="font-size: 13px; font-weight: 700;">🧭 ${spot.title}</h4>
+                        <p style="font-size: 10.5px; color: var(--text-secondary); margin-top: 2px;">${spot.description}</p>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function addTouristSpot() {
+            const titleInput = document.getElementById("new-spot-title");
+            const descInput = document.getElementById("new-spot-desc");
+            const title = titleInput.value.trim();
+            const desc = descInput.value.trim();
+
+            if (!title || !desc) {
+                showToast("Please enter title and details");
+                return;
+            }
+
+            const id = "spot_" + Date.now();
+            db.spots.push({ id, title, description: desc });
+
+            titleInput.value = "";
+            descInput.value = "";
+            renderHostGuide();
+            showToast(`${title} added to attractions guide!`);
+        }
+
+        // Host Inquiries View
+        function renderHostInquiries() {
+            const list = document.getElementById("host-inquiries-list");
+            list.innerHTML = "";
+
+            if (db.inquiries.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 32dp; color: var(--text-secondary); font-size: 13px;">
+                        <p>No traveler inquiries yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            db.inquiries.forEach(inq => {
+                const div = document.createElement("div");
+                div.className = "inquiry-card";
+                
+                const isPending = inq.status === "PENDING";
+                const statusColor = isPending ? "#F57C00" : "#388E3C";
+                const callBtnHtml = isPending 
+                    ? `<button class="btn-call-inq" onclick="callTraveler('${inq.id}')">Call Traveler</button>`
+                    : `<span>Called</span>`;
+
+                div.innerHTML = `
+                    <div class="inquiry-top">
+                        <h4>${inq.travelerName}</h4>
+                        <span>${inq.guestCount} Guests</span>
+                    </div>
+                    <div class="inquiry-date">Check-In: ${inq.checkInDate} | Phone: ${inq.travelerPhone}</div>
+                    <div class="inquiry-message">"${inq.message || 'No special requests'}"</div>
+                    <div class="inquiry-footer">
+                        <span class="inquiry-status-tag" style="color: ${statusColor}">Status: ${inq.status}</span>
+                        ${callBtnHtml}
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function callTraveler(id) {
+            const inq = db.inquiries.find(i => i.id === id);
+            if (inq) {
+                inq.status = "CALLED";
+                renderHostInquiries();
+                showToast(`Dialing traveler: ${inq.travelerPhone}`);
+            }
+        }
+
+
+        // ==================== TRAVELER EXPLORE LOGIC ====================
+        function renderTravelerFeed() {
+            const list = document.getElementById("traveler-listings");
+            list.innerHTML = "";
+
+            const p = db.profile;
+            const div = document.createElement("div");
+            div.className = "homestay-card";
+            div.onclick = () => openDetailPage();
+
+            const isAvailableText = p.isAvailable ? "AVAILABLE TODAY" : "FULLY BOOKED";
+            const badgeClass = p.isAvailable ? "available" : "booked";
+
+            // Build dynamic verified checklist summary
+            const amenities = [];
+            if (p.cleanlinessChecklist["Private Attached Tiled Toilet"]) amenities.push("✓ Clean Western Toilet");
+            if (p.cleanlinessChecklist["Hot Water for Bathing"]) amenities.push("✓ Hot Bathing Water");
+            if (p.cleanlinessChecklist["Safe Filtered Drinking Water"]) amenities.push("✓ Safe Drinking Water");
+            const amenitiesText = amenities.length > 0 ? amenities.join("   ") : "✓ Cozy farm environment";
+
+            const bannerImg = p.farmPhotoUrl || p.roomPhotoUrl || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=400";
+
+            div.innerHTML = `
+                <div class="card-banner">
+                    <img id="feed-img" src="${bannerImg}" alt="Homestay Banner">
+                    <div class="badge-avail ${badgeClass}">${isAvailableText}</div>
+                    <div class="badge-price">₹${p.pricePerNight} / night</div>
+                </div>
+                <div class="card-details">
+                    <h3 id="feed-name">${p.name}</h3>
+                    <div class="loc-row">
+                        <span>🧭</span>
+                        <span id="feed-loc">${p.location}</span>
+                    </div>
+                    <div class="amenities-row">${amenitiesText}</div>
+                </div>
+            `;
+            list.appendChild(div);
+        }
+
+        function filterTravelerFeed() {
+            const query = document.getElementById("traveler-search").value.toLowerCase();
+            const card = document.querySelector(".homestay-card");
+            
+            if (!card) return;
+
+            const name = db.profile.name.toLowerCase();
+            const loc = db.profile.location.toLowerCase();
+
+            if (name.includes(query) || loc.includes(query)) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        }
+
+
+        // ==================== TRAVELER DETAILS LOGIC ====================
+        function openDetailPage() {
+            const p = db.profile;
+
+            // Header Banner
+            const bannerImg = p.farmPhotoUrl || p.roomPhotoUrl || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=400";
+            document.getElementById("detail-main-img").src = bannerImg;
+
+            // Details info
+            document.getElementById("detail-name").innerText = p.name;
+            document.getElementById("detail-location").innerText = p.location;
+            document.getElementById("detail-price").innerText = `₹${p.pricePerNight}`;
+            
+            const detailStatus = document.getElementById("detail-status");
+            if (p.isAvailable) {
+                detailStatus.innerText = "ROOMS AVAILABLE TODAY";
+                detailStatus.style.color = "var(--green)";
+            } else {
+                detailStatus.innerText = "FULLY BOOKED TODAY";
+                detailStatus.style.color = "var(--red)";
+            }
+
+            document.getElementById("detail-desc").innerText = p.description;
+
+            // Checklist container (Ticked only)
+            const checklistContainer = document.getElementById("detail-checklist-container");
+            checklistContainer.innerHTML = "";
+            let hasChecklist = false;
+
+            for (const [item, isTicked] of Object.entries(p.cleanlinessChecklist)) {
+                if (isTicked) {
+                    hasChecklist = true;
+                    const div = document.createElement("div");
+                    div.className = "checklist-item";
+                    div.innerText = `✓  ${item}`;
+                    checklistContainer.appendChild(div);
+                }
+            }
+            if (!hasChecklist) {
+                checklistContainer.innerHTML = `<div class="checklist-item">✓ Cozy Rooms & Estate Environment</div>`;
+            }
+
+            // Toilet washroom photo showcase
+            const toiletCard = document.getElementById("detail-toilet-card");
+            if (p.toiletPhotoUrl) {
+                toiletCard.style.display = "block";
+                document.getElementById("detail-toilet-img").src = p.toiletPhotoUrl;
+            } else {
+                toiletCard.style.display = "none";
+            }
+
+            // Today's Menu
+            const menuContainer = document.getElementById("detail-menu-container");
+            menuContainer.innerHTML = "";
+            if (db.menu.length === 0) {
+                menuContainer.innerHTML = `<p style="font-size: 12px; color: var(--text-secondary);">Fresh home cooked meals available on order.</p>`;
+            } else {
+                db.menu.forEach(item => {
+                    const div = document.createElement("div");
+                    div.className = "bullet-item";
+                    
+                    const typeStr = item.isVeg ? "(Veg)" : "(Non-Veg)";
+                    const availColor = item.isAvailable ? "var(--green)" : "var(--text-secondary)";
+                    const availText = item.isAvailable ? "Available" : "Not Available";
+                    const isStriked = item.isAvailable ? "" : "text-decoration: line-through; opacity: 0.5;";
+
+                    div.innerHTML = `
+                        <span style="color: ${item.isVeg ? 'var(--green)' : 'var(--secondary)'}">•</span> 
+                        <span style="${isStriked} font-weight: 500;">${item.name} ${typeStr}</span> 
+                        <span style="font-size: 10px; color: ${availColor}; font-weight: 600; margin-left: 6px;">(${availText})</span>
+                    `;
+                    menuContainer.appendChild(div);
+                });
+            }
+
+            // Local Guide Viewpoints
+            const guideContainer = document.getElementById("detail-guide-container");
+            guideContainer.innerHTML = "";
+            if (db.spots.length === 0) {
+                guideContainer.innerHTML = `<p style="font-size: 12px; color: var(--text-secondary);">Ask hosts for beautiful estate coffee trails.</p>`;
+            } else {
+                db.spots.forEach(spot => {
+                    const div = document.createElement("div");
+                    div.className = "spot-item";
+                    div.innerHTML = `
+                        <h5>★ ${spot.title}</h5>
+                        <p>${spot.description}</p>
+                    `;
+                    guideContainer.appendChild(div);
+                });
+            }
+
+            // Transition
+            document.getElementById("screen-traveler").classList.remove("active");
+            document.getElementById("screen-detail").classList.add("active");
+        }
+
+        function goBackToFeed() {
+            document.getElementById("screen-detail").classList.remove("active");
+            document.getElementById("screen-traveler").classList.add("active");
+            renderTravelerFeed();
+        }
+
+        function callHost() {
+            showToast(`Dialing host phone: ${db.profile.contactNumber}`);
+        }
+
+        // ==================== INQUIRY DIALOG POPUP ====================
+        function openInquiryModal() {
+            document.getElementById("inquiry-modal").classList.add("active");
+        }
+
+        function closeInquiryModal() {
+            document.getElementById("inquiry-modal").classList.remove("active");
+        }
+
+        function submitInquiry() {
+            const name = document.getElementById("inq-name").value.trim();
+            const phone = document.getElementById("inq-phone").value.trim();
+            const date = document.getElementById("inq-date").value;
+            const guests = parseInt(document.getElementById("inq-guests").value) || 2;
+            const msg = document.getElementById("inq-message").value.trim();
+
+            if (!name || !phone || !date) {
+                showToast("Please fill out booking details!");
+                return;
+            }
+
+            // Add to shared memory state
+            const id = "inq_" + Date.now();
+            db.inquiries.unshift({
+                id: id,
+                travelerName: name,
+                travelerPhone: phone,
+                checkInDate: date,
+                guestCount: guests,
+                message: msg,
+                status: "PENDING"
+            });
+
+            // Clear inputs
+            document.getElementById("inq-name").value = "";
+            document.getElementById("inq-phone").value = "";
+            document.getElementById("inq-message").value = "";
+
+            closeInquiryModal();
+            showToast("Inquiry submitted! Host will call you soon.");
+        }
+    </script>
+</body>
+</html>
